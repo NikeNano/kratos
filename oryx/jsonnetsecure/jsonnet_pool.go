@@ -157,8 +157,10 @@ func newWorker(ctx context.Context) (_ worker, err error) {
 
 	scan := func(c chan<- string, r io.Reader) {
 		defer close(c)
-		// NOTE: `bufio.Scanner` has its own internal limit of 64 KiB.
+		// `bufio.Scanner` defaults to a 64 KiB internal limit; raise it via
+		// scanner.Buffer so large hook outputs are not truncated.
 		scanner := bufio.NewScanner(r)
+		scanner.Buffer(scanBuffer(), maxScanTokenSize)
 
 		scanner.Split(splitNull)
 		for scanner.Scan() {

@@ -66,6 +66,7 @@ Non-recoverable errors are written to stderr and the program will terminate with
 
 func scan(w io.Writer, r io.Reader) error {
 	scanner := bufio.NewScanner(r)
+	scanner.Buffer(scanBuffer(), maxScanTokenSize)
 	scanner.Split(splitNull)
 	for scanner.Scan() {
 		json, err := eval(scanner.Bytes())
